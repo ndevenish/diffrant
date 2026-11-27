@@ -40,7 +40,7 @@ Post-`putImageData` overlays (drawn via Canvas 2D text/lines, not in the pixel l
 Key pipeline details:
 - **LUT**: 65536-entry `Uint8Array` mapping `[exposureMin, exposureMax]` → `[0, 255]`
 - **Colormap**: 256-entry RGBA table (grayscale, inverse, heat, rainbow)
-- **Masking**: pixels above `trusted_range_max` always render distinctly — colormap value-0 color by default, red when `showMask` is on. Downsample returns `trustedMax + 1` for all-masked blocks so the pipeline handles them correctly.
+- **Masking**: pixels above `trusted_range_max` always render distinctly — colormap value-0 color by default, red when `showMask` is on. Downsample returns `trustedMax + 1` for all-masked blocks so the pipeline handles them correctly; in max mode with `showMask` on, a block with any masked pixel is masked, so thin masked regions stay visible when zoomed out.
 - Canvas 2D (not WebGL) — chosen for simplicity and native text rendering for pixel-number overlay
 - Zoom out clamped to 90% of fit-to-frame
 

@@ -133,15 +133,20 @@ export function renderRegion(
           // Inline max downsample
           const endX = startX + blockSizeI < imgW ? startX + blockSizeI : imgW;
           const endY = startY + blockSizeI < imgH ? startY + blockSizeI : imgH;
+          // With showMask, any masked pixel masks the block, so thin masked
+          // regions stay visible when zoomed out; otherwise the brightest
+          // trusted pixel wins, so masks don't hide the signal around them
           let maxVal = -1;
+          let anyMasked = false;
           for (let by = startY; by < endY; by++) {
             const ro = by * imgW;
             for (let bx = startX; bx < endX; bx++) {
               const v = rawData[ro + bx];
-              if (v <= trustedMax && v > maxVal) maxVal = v;
+              if (v > trustedMax) anyMasked = true;
+              else if (v > maxVal) maxVal = v;
             }
           }
-          const rawVal = maxVal >= 0 ? maxVal : trustedMax + 1;
+          const rawVal = maxVal >= 0 && !(showMask && anyMasked) ? maxVal : trustedMax + 1;
 
           if (rawVal > trustedMax) {
             pixels[p] = maskR; pixels[p + 1] = maskG; pixels[p + 2] = maskB; pixels[p + 3] = 255;

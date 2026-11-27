@@ -11,6 +11,7 @@ export function downsampleBlock(
   blockSize: number,
   mode: 'average' | 'max',
   trustedMax: number,
+  showMask = false,
 ): number {
   const { data, width, height } = imageData;
   const endX = Math.min(startX + blockSize, width);
@@ -18,17 +19,18 @@ export function downsampleBlock(
 
   if (mode === 'max') {
     let maxVal = -1;
+    let anyMasked = false;
     for (let y = startY; y < endY; y++) {
       const rowOffset = y * width;
       for (let x = startX; x < endX; x++) {
         const val = data[rowOffset + x];
-        if (val <= trustedMax && val > maxVal) {
-          maxVal = val;
-        }
+        if (val > trustedMax) anyMasked = true;
+        else if (val > maxVal) maxVal = val;
       }
     }
-    // All pixels masked → return above trustedMax so pipeline renders as mask
-    return maxVal >= 0 ? maxVal : trustedMax + 1;
+    // All pixels masked, or (when showing the mask) any → above trustedMax so
+    // the pipeline renders the block as mask
+    return maxVal >= 0 && !(showMask && anyMasked) ? maxVal : trustedMax + 1;
   }
 
   // average mode
