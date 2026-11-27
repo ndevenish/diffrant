@@ -68,4 +68,9 @@ export interface SeriesViewerProps {
   viewerState: ViewerState;
   onViewerStateChange: (state: ViewerState) => void;
   autoExposureTrigger?: number;
+  /** Frames to step between with their own buttons, e.g. those with a hit or an
+   * indexing solution. Need not be sorted; frames out of range are ignored. */
+  markedFrames?: number[];
+  /** What the marked frames are, for the navigator and button tooltips. */
+  markedLabel?: string;
 }

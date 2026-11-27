@@ -97,6 +97,13 @@
   cursor: default;
 }
 
+.series-marked-count {
+  font-family: monospace;
+  white-space: nowrap;
+  min-width: 5ch;
+  text-align: center;
+}
+
 .series-viewer-content {
   flex: 1;
   position: relative;

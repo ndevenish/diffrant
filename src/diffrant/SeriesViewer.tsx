@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import type { SeriesViewerProps, ImageData } from './types';
 import { useSeriesLoader } from './hooks/useSeriesLoader';
 import { DiffrantViewer } from './DiffrantViewer';
@@ -12,6 +12,8 @@ export function SeriesViewer({
   viewerState,
   onViewerStateChange,
   autoExposureTrigger = 0,
+  markedFrames,
+  markedLabel = 'Marked',
 }: SeriesViewerProps) {
   const { imageData, loading, error } = useSeriesLoader(getFrameUrls, currentFrame, seriesInfo.frameCount);
   const lastImageData = useRef<ImageData | null>(null);
@@ -94,6 +96,19 @@ export function SeriesViewer({
     }
   }, [seriesInfo.frameCount, onFrameChange, frameInputValue]);
 
+  const marked = useMemo(
+    () =>
+      markedFrames
+        ? [...new Set(markedFrames)]
+            .filter((f) => f >= 1 && f <= seriesInfo.frameCount)
+            .sort((a, b) => a - b)
+        : null,
+    [markedFrames, seriesInfo.frameCount],
+  );
+  const prevMarked = marked ? [...marked].reverse().find((f) => f < currentFrame) : undefined;
+  const nextMarked = marked?.find((f) => f > currentFrame);
+  const markedIndex = marked ? marked.indexOf(currentFrame) : -1;
+
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -138,6 +153,33 @@ export function SeriesViewer({
             &#x25B6;|
           </button>
         </div>
+        {marked && (
+          <>
+            <div className="series-separator" />
+            <div className="series-group series-marked">
+              <span className="series-label">{markedLabel}</span>
+              <button
+                className="series-btn"
+                onClick={() => prevMarked !== undefined && onFrameChange(prevMarked)}
+                disabled={prevMarked === undefined}
+                title={`Previous ${markedLabel.toLowerCase()} frame${prevMarked !== undefined ? ` (${prevMarked})` : ''}`}
+              >
+                &#x25C0;&#x25C6;
+              </button>
+              <span className="series-marked-count">
+                {markedIndex >= 0 ? markedIndex + 1 : '–'} / {marked.length}
+              </span>
+              <button
+                className="series-btn"
+                onClick={() => nextMarked !== undefined && onFrameChange(nextMarked)}
+                disabled={nextMarked === undefined}
+                title={`Next ${markedLabel.toLowerCase()} frame${nextMarked !== undefined ? ` (${nextMarked})` : ''}`}
+              >
+                &#x25C6;&#x25B6;
+              </button>
+            </div>
+          </>
+        )}
       </div>
       <div className="series-viewer-content">
         {loading && (

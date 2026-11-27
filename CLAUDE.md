@@ -19,7 +19,7 @@ Three exported components, each composing the next:
 
 - **`Diffrant`** — fetches a single image+metadata by URL, manages `ImageData` state, passes down to `DiffrantViewer`
 - **`DiffrantViewer`** — pure viewer: accepts `ImageData` directly (no fetching), owns canvas + control panel
-- **`SeriesViewer`** (optional) — wraps `DiffrantViewer` with a frame navigator bar, caching/prefetch via `useSeriesLoader`, and optional auto-exposure on frame change
+- **`SeriesViewer`** (optional) — wraps `DiffrantViewer` with a frame navigator bar, caching/prefetch via `useSeriesLoader`, and optional auto-exposure on frame change, and optional previous/next buttons for a set of `markedFrames` (e.g. indexed frames)
 
 ### Data types
 
